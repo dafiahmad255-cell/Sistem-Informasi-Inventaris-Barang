@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvenTrack – Sistem Inventaris Barang</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Overlay untuk Mobile Sidebar -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar Navigasi -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>InvenTrack</span>
+                </div>
+                <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Tutup Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="barang">
+                            <i class="fa-solid fa-box"></i>
+                            <span>Data Barang</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="masuk">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                            <span>Barang Masuk</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="keluar">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            <span>Barang Keluar</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="laporan">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <span>Laporan Inventaris</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="btnResetDemo" class="btn btn-outline-light btn-sm w-100" title="Muat ulang data awal contoh">
+                    <i class="fa-solid fa-rotate"></i> Reset Data Contoh
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="main-wrapper">
+            <!-- Top Navbar -->
+            <header class="navbar">
+                <div class="navbar-left">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="navbar-right">
+                    <span class="current-date" id="currentDate"></span>
+                    <div class="user-badge">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Admin Gudang</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alert Notifikasi Global -->
+            <div id="toastContainer" class="toast-container"></div>
+
+            <!-- Area Halaman Dinamis -->
+            <main class="content">
+                <!-- ================= HALAMAN A: DASHBOARD ================= -->
+                <section id="page-dashboard" class="page-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-dark">
+                                <i class="fa-solid fa-cubes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Jenis Barang</span>
+                                <h2 id="statTotalJenis">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-light">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Stok Tersedia</span>
+                                <h2 id="statTotalStok">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green">
+                                <i class="fa-solid fa-circle-arrow-down"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Barang Masuk</span>
+                                <h2 id="statTotalMasuk">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-orange">
+                                <i class="fa-solid fa-circle-arrow-up"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Barang Keluar</span>
+                                <h2 id="statTotalKeluar">0</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Informasi Stok Menipis -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-triangle-exclamation text-warning"></i> Peringatan Stok Menipis (&le; 5)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Kode</th>
+                                                <th>Nama Barang</th>
+                                                <th>Sisa Stok</th>
+                                                <th>Lokasi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="lowStockTableBody">
+                                            <!-- Diisi via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Aktivitas Inventaris -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-clock-rotate-left text-primary"></i> Aktivitas Inventaris Terbaru</h3>
+                            </div>
+                            <div class="card-body">
+                                <ul class="activity-list" id="recentActivityList">
+                                    <!-- Diisi via JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= HALAMAN B: DATA BARANG (CRUD) ================= -->
+                <section id="page-barang" class="page-section">
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <h3>Daftar Master Barang</h3>
+                            <button class="btn btn-primary" id="btnOpenModalTambah">
+                                <i class="fa-solid fa-plus"></i> Tambah Barang
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Pencarian dan Filter -->
+                            <div class="filter-bar">
+                                <div class="search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="searchBarang" placeholder="Cari kode atau nama barang...">
+                                </div>
+                                <div class="filter-select">
+                                    <select id="filterKategori">
+                                        <option value="">Semua Kategori</option>
+                                        <option value="Elektronik">Elektronik</option>
+                                        <option value="ATK">ATK (Alat Tulis Kantor)</option>
+                                        <option value="Furnitur">Furnitur</option>
+                                        <option value="Logistik">Logistik & Kemasan</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Data Barang -->
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kode</th>
+                                            <th>Nama Barang</th>
+                                            <th>Kategori</th>
+                                            <th>Stok</th>
+                                            <th>Satuan</th>
+                                            <th>Lokasi</th>
+                                            <th>Tgl Ditambahkan</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="barangTableBody">
+                                        <!-- Diisi via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= HALAMAN C: BARANG MASUK ================= -->
+                <section id="page-masuk" class="page-section">
+                    <div class="two-col-layout">
+                        <!-- Form Barang Masuk -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-plus-circle text-primary"></i> Catat Barang Masuk</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="formBarangMasuk">
+                                    <div class="form-group">
+                                        <label for="masukPilihBarang">Pilih Barang *</label>
+                                        <select id="masukPilihBarang" required>
+                                            <option value="">-- Pilih Kode / Nama Barang --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="masukKode">Kode Barang</label>
+                                            <input type="text" id="masukKode" readonly class="input-readonly" placeholder="Otomatis">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="masukStokSaatIni">Stok Saat Ini</label>
+                                            <input type="text" id="masukStokSaatIni" readonly class="input-readonly" placeholder="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="masukJumlah">Jumlah Masuk *</label>
+                                            <input type="number" id="masukJumlah" min="1" required placeholder="Contoh: 10">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="masukTanggal">Tanggal Masuk *</label>
+                                            <input type="date" id="masukTanggal" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="masukKeterangan">Keterangan *</label>
+                                        <textarea id="masukKeterangan" rows="3" required placeholder="Contoh: Pembelian dari Supplier PT Maju Jaya"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fa-solid fa-save"></i> Simpan Barang Masuk
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Riwayat Barang Masuk -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Riwayat Barang Masuk</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tanggal</th>
+                                                <th>Kode</th>
+                                                <th>Nama Barang</th>
+                                                <th>Jumlah</th>
+                                                <th>Keterangan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="masukTableBody">
+                                            <!-- Diisi via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= HALAMAN D: BARANG KELUAR ================= -->
+                <section id="page-keluar" class="page-section">
+                    <div class="two-col-layout">
+                        <!-- Form Barang Keluar -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-minus-circle text-danger"></i> Catat Barang Keluar</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="formBarangKeluar">
+                                    <div class="form-group">
+                                        <label for="keluarPilihBarang">Pilih Barang *</label>
+                                        <select id="keluarPilihBarang" required>
+                                            <option value="">-- Pilih Kode / Nama Barang --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="keluarKode">Kode Barang</label>
+                                            <input type="text" id="keluarKode" readonly class="input-readonly" placeholder="Otomatis">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="keluarStokTersedia">Stok Tersedia</label>
+                                            <input type="text" id="keluarStokTersedia" readonly class="input-readonly" placeholder="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="keluarJumlah">Jumlah Keluar *</label>
+                                            <input type="number" id="keluarJumlah" min="1" required placeholder="Contoh: 2">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="keluarTanggal">Tanggal Keluar *</label>
+                                            <input type="date" id="keluarTanggal" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="keluarKeterangan">Keterangan *</label>
+                                        <textarea id="keluarKeterangan" rows="3" required placeholder="Contoh: Permintaan Divisi Pemasaran"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fa-solid fa-paper-plane"></i> Simpan Barang Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Riwayat Barang Keluar -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Riwayat Barang Keluar</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tanggal</th>
+                                                <th>Kode</th>
+                                                <th>Nama Barang</th>
+                                                <th>Jumlah</th>
+                                                <th>Keterangan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="keluarTableBody">
+                                            <!-- Diisi via JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= HALAMAN E: LAPORAN INVENTARIS ================= -->
+                <section id="page-laporan" class="page-section">
+                    <div class="report-header-actions no-print">
+                        <div>
+                            <h2>Laporan Inventaris Lengkap</h2>
+                            <p class="text-muted">Ringkasan stok terkini, riwayat barang masuk, dan riwayat barang keluar.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnPrintLaporan">
+                            <i class="fa-solid fa-print"></i> Cetak Laporan
+                        </button>
+                    </div>
+
+                    <!-- Kop Laporan Khusus Saat Dicetak -->
+                    <div class="print-only-header">
+                        <h1>LAPORAN INVENTARIS BARANG – INVENTRACK</h1>
+                        <p>Tanggal Cetak: <span id="printDate"></span></p>
+                        <hr>
+                    </div>
+
+                    <!-- 1. Laporan Daftar Seluruh Barang & Stok Saat Ini -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3>1. Daftar Seluruh Barang & Stok Saat Ini</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Kode Barang</th>
+                                            <th>Nama Barang</th>
+                                            <th>Kategori</th>
+                                            <th>Lokasi</th>
+                                            <th>Stok Saat Ini</th>
+                                            <th>Satuan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="laporanStokBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Laporan Riwayat Barang Masuk -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h3>2. Riwayat Barang Masuk</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Tanggal Masuk</th>
+                                            <th>Kode Barang</th>
+                                            <th>Nama Barang</th>
+                                            <th>Jumlah Masuk</th>
+                                            <th>Keterangan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="laporanMasukBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Laporan Riwayat Barang Keluar -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>3. Riwayat Barang Keluar</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Tanggal Keluar</th>
+                                            <th>Kode Barang</th>
+                                            <th>Nama Barang</th>
+                                            <th>Jumlah Keluar</th>
+                                            <th>Keterangan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="laporanKeluarBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Form Tambah / Edit Barang -->
+    <div class="modal-backdrop" id="modalBarang">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modalBarangTitle">Tambah Barang Baru</h3>
+                <button class="modal-close" id="btnCloseModalBarang" aria-label="Tutup">&times;</button>
+            </div>
+            <form id="formDataBarang">
+                <div class="modal-body">
+                    <input type="hidden" id="editModeId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputKode">Kode Barang *</label>
+                            <input type="text" id="inputKode" required placeholder="Contoh: BRG-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputKategori">Kategori *</label>
+                            <select id="inputKategori" required>
+                                <option value="">Pilih Kategori</option>
+                                <option value="Elektronik">Elektronik</option>
+                                <option value="ATK">ATK (Alat Tulis Kantor)</option>
+                                <option value="Furnitur">Furnitur</option>
+                                <option value="Logistik">Logistik & Kemasan</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputNama">Nama Barang *</label>
+                        <input type="text" id="inputNama" required placeholder="Contoh: Laptop Asus VivoBook 14">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputStok">Jumlah Stok Awal *</label>
+                            <input type="number" id="inputStok" min="0" required placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputSatuan">Satuan *</label>
+                            <input type="text" id="inputSatuan" required placeholder="Contoh: Unit / Pcs / Box">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputLokasi">Lokasi Penyimpanan *</label>
+                            <input type="text" id="inputLokasi" required placeholder="Contoh: Rak A-01">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputTanggal">Tanggal Ditambahkan *</label>
+                            <input type="date" id="inputTanggal" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModalBarang">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveBarang">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
